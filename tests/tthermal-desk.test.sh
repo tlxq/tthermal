@@ -25,7 +25,7 @@ printf '#!/bin/bash\nexit 0\n' >"$d/bin/notify-send"
 chmod +x "$d"/bin/*
 export PATH="$d/bin:$PATH" XDG_RUNTIME_DIR="$d/xdg"
 sed -e "s|^token_file=.*|token_file=$d/token|" -e "s|^interval_s=.*|interval_s=0.2|" \
-  -e "s|^week_bin=.*|week_bin=/bin/false|" -e "s|^it=\$(hwmon_dir it8688)|it=$d/it|" \
+  -e "s|^it=\$(hwmon_dir it8688)|it=$d/it|" \
   -e "s|^zen=\$(hwmon_dir zenpower)|zen=$d/zen|" "$here/desk/bin/tthermal-desk" >"$d/t"
 cli() { bash "$d/t" "$@"; }
 st() { sed -n "s/^$1=//p" "$d/xdg/tthermal/status" 2>/dev/null; }

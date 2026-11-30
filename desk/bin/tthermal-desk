@@ -16,7 +16,7 @@
 #         $XDG_RUNTIME_DIR/tthermal/request      one word written by `full` / `auto`
 #         $XDG_RUNTIME_DIR/tthermal/hold         exists while `gaming` holds (kept over a service restart)
 # Output  $XDG_RUNTIME_DIR/tthermal/status       key=value snapshot for the panel (and any other reader), every 2 s;
-#                                                gpu_fan in %, the fans in rpm, week_* from `tthermal-week summary` every 10 min
+#                                                gpu_fan in %, the fans in rpm
 #         journal                                state changes and fan alerts
 #
 # Temperatures and rpm are read straight from hwmon and nvidia-smi. The profiles it switches
@@ -39,8 +39,6 @@ gaming_after_s=30
 gaming_until_s=120
 full_for_s=1800
 fan_dead_after_s=60
-week_every_s=600
-week_bin=$(dirname "$(readlink -f "$0")")/tthermal-week
 # Fan names as the panel shows them: hwmon channel -> name (fan4 is the chipset fan, left to the BIOS).
 fans=(fan1 fan5 fan2 fan3)
 declare -A fan_name=([fan1]=Cooler [fan5]=Rear [fan2]=Top [fan3]=Intake)
@@ -102,8 +100,6 @@ applied=""
 full_until=0
 busy_since=0
 calm_since=0
-week_at=0
-week=""
 declare -A zero_since=() alerted=()
 
 cleanup() {
@@ -196,12 +192,6 @@ while :; do
 		fi
 	done
 
-	# The week in four numbers for the status file (cheap, but no need every 2 s)
-	if ((now - week_at >= week_every_s)); then
-		week=$("$week_bin" summary 2>/dev/null) || week=""
-		week_at=$now
-	fi
-
 	full_left=0
 	[[ $state == full ]] && full_left=$((full_until - now))
 	tmp=$status.tmp
@@ -219,7 +209,6 @@ while :; do
 		echo "control=$control"
 		echo "alert=$alert"
 		for f in "${fans[@]}"; do echo "${fan_name[$f],,}=${rpm[$f]}"; done
-		if [[ -n $week ]]; then echo "$week"; fi
 	} >"$tmp" && mv "$tmp" "$status"
 
 	sleep "$interval_s" &
