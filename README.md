@@ -11,7 +11,7 @@ curves.
 It's built for that hardware, not as a general tool. Read it for the idea, or use it as a starting point for your
 own machine.
 
-Checks run on my own PC before every merge: `mise run check`.
+GitHub runs `mise run check` on every pull request, and a merge waits for it to pass.
 
 <p align="center">
   <img src="docs/assets/laptop-bar.png" alt="The bar: a battery icon and 73°" height="33">
@@ -60,8 +60,9 @@ Keeping a CPU under a temperature without making it slow. Power profiles can't d
   stops, when the service stops, and on every restart.
 
 The tuning came from measuring, not guessing. The scripts in `prototype/` ran burst and sustained-load tests on a
-ThinkPad T14s. They showed the burst limit made no difference between 17 and 29 W, so it stays at 29 W. Two
-fixes came later:
+ThinkPad T14s. They showed the burst limit made no difference between 17 and 29 W, so it stays at 29 W. A
+sustained-load test (`prototype/pl1-test.sh`) showed the laptop is limited by heat, not by power, so a higher
+sustained limit was dropped. Two fixes came later:
 
 - Background mode flipped on and off on short CPU spikes. It now uses the CPU averaged over about 60 s, starts
   above 40 %, ends below 25 % and lasts at least 2 minutes.
@@ -132,6 +133,15 @@ mise run check
 
 ShellCheck, JSON, JavaScript syntax, the Node and helper tests, and `omarchy plugin validate` where Omarchy is
 installed.
+
+### Working on it
+
+- Colours come from the Omarchy theme roles only; none are hard-coded.
+- Code that runs on a poll never starts `powerprofilesctl`; the power profile is set with `busctl`.
+- A QML change on the laptop loads only after `omarchy-restart-shell`.
+- Omarchy 4.5 fits whatever is in a bar button's icon slot (`text` or `iconComponent`) into 12 px. So the slot
+  holds only the glyph, the percentage goes in `labelText`, and the temperature is its own button with a child
+  `Text`.
 
 ## Origin
 
