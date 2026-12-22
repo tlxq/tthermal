@@ -87,10 +87,8 @@ Panel {
   readonly property bool batteryLow: batteryPresent && discharging && batteryFraction <= 0.25
   readonly property bool batteryCritical: batteryLow && batteryFraction <= 0.10
   readonly property bool showBatteryPct: showPercentage || batteryLow
-  // With the percentage shown the button paints a text block wider than an
-  // icon, so the open-panel mark takes the painted width instead of the
-  // icon-sized fraction of the slot the fallback assumes.
-  readonly property real openPanelIndicatorWidth: showPercentage && !button.vertical ? button.glyphPaintedWidth : 0
+  // With the percentage shown the open-panel mark spans the % and the icon, as Omarchy's own battery does.
+  readonly property real openPanelIndicatorWidth: button.labelText !== "" ? button.paintedContentWidth : 0
   readonly property bool batteryPresent: {
     var device = UPower.displayDevice
     return !!(device && device.isPresent)
@@ -408,9 +406,10 @@ Panel {
       id: barRow
       height: parent.height
 
-      // Omarchy 4.5 fits everything in the icon slot (text or iconComponent) into 12 px by its
-      // widest side. So the slot holds only the battery glyph, the % goes in labelText (Omarchy's
-      // own label, like its stock battery) and the hot temperature is a full-size number beside it.
+      // Omarchy fits everything in the icon slot (text or iconComponent) into 12 px by its widest
+      // side. So the slot holds only the battery glyph, the % goes in labelText (Omarchy's own
+      // label, which widens the button by itself, like its stock battery) and the hot temperature
+      // is a full-size number beside it.
       BarIconButton {
         id: button
         bar: root.bar
@@ -418,7 +417,6 @@ Panel {
         text: root.batteryIcon()
         labelText: showPct ? Math.round(root.batteryFraction * 100) + "%" : ""
         foreground: root.batteryCritical ? Color.urgent : root.batteryLow ? Color.accent : root.fg
-        slotSize: Style.bar.iconSlot * (showPct ? 2 : 1)
         tooltipText: root.hoverText
         onPressed: function(b) { root.barPressed(b) }
       }
@@ -430,11 +428,13 @@ Panel {
         visible: root.tempHot && !vertical
         text: ""
         hasVisualContent: true
-        slotSize: Style.bar.iconSlot * 1.5
+        // The number's width plus an icon's margins, so the gaps match the other bar icons.
+        slotSize: Math.ceil(tempText.implicitWidth) + Style.bar.iconSlot - Style.bar.iconSize
         tooltipText: root.hoverText
         onPressed: function(b) { root.barPressed(b) }
 
         Text {
+          id: tempText
           anchors.centerIn: parent
           scale: tempButton.pressScale
           textFormat: Text.PlainText
