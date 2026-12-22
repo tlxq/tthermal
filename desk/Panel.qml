@@ -178,13 +178,15 @@ Panel {
     // The number sits beside the icon renderer on purpose: Omarchy 4.5 fits iconComponent content
     // into 12 px by its widest side, which shrinks text to a tiny size.
     hasVisualContent: true
-    slotSize: Style.bar.iconSlot * (root.serviceReady && !vertical ? (root.alert !== "" ? 2 : 1.5) : 1)
+    // The number's width plus an icon's margins, so the gaps match the other bar icons.
+    slotSize: showNumber ? Math.ceil(numberText.implicitWidth) + Style.bar.iconSlot - Style.bar.iconSize : Style.bar.iconSlot
     tooltipText: root.hoverText
     onPressed: function(b) { root.toggle() }
 
     // Drawn here so it can turn bold when warm: in themes where accent and text are close
     // (Moonlit Sands), weight is what makes "rising" visible.
     Text {
+      id: numberText
       anchors.centerIn: parent
       visible: thermoButton.showNumber
       scale: thermoButton.pressScale
