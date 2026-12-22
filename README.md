@@ -95,6 +95,9 @@ omarchy-shell shell rescanPlugins
 OMARCHY_SHELL_IPC_TIMEOUT=10s omarchy plugin enable com.ttdevs.tthermal
 ```
 
+Update: `git -C ~/Projects/tthermal pull`, then `omarchy-shell shell reloadPlugins` (the shell doesn't see changes
+behind the link by itself). If the bar still shows the old version, run `omarchy-restart-shell`.
+
 tthermal takes the battery icon's place in the bar. Click **Turn on temperature control** in the panel (one
 password prompt), or run `sudo ~/Projects/tthermal/helper/install.sh`. Check everything with
 `~/Projects/tthermal/bin/tthermal-doctor`.
@@ -138,7 +141,7 @@ installed.
 
 - Colours come from the Omarchy theme roles only; none are hard-coded.
 - Code that runs on a poll never starts `powerprofilesctl`; the power profile is set with `busctl`.
-- A QML change on the laptop loads only after `omarchy-restart-shell`.
+- A QML change loads after `omarchy-shell shell reloadPlugins`, or `omarchy-restart-shell` if that misses it.
 - Omarchy 4.5 fits whatever is in a bar button's icon slot (`text` or `iconComponent`) into 12 px. So the slot
   holds only the glyph, the percentage goes in `labelText`, and the temperature is its own button with a child
   `Text`.
