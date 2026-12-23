@@ -119,6 +119,8 @@ while :; do
 	cpu=$(($(<"$zen/temp1_input") / 1000))
 	IFS=', ' read -r gpu gpu_util gpu_fan < <(nvidia-smi --query-gpu=temperature.gpu,utilization.gpu,fan.speed --format=csv,noheader,nounits 2>/dev/null) || true
 	gpu=${gpu:-0} gpu_util=${gpu_util:-0}
+	# Newer drivers print decimals ("31.94"): keep the whole number.
+	gpu=${gpu%%.*} gpu_util=${gpu_util%%.*} gpu_fan=${gpu_fan%%.*}
 	[[ $gpu =~ ^[0-9]+$ ]] || gpu=0
 	[[ $gpu_util =~ ^[0-9]+$ ]] || gpu_util=0
 	[[ ${gpu_fan:-} =~ ^[0-9]+$ ]] || gpu_fan=""   # empty, not 0, when the driver doesn't say
